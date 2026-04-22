@@ -17,16 +17,41 @@ app.set("trust proxy", 1);
 
 app.use(helmet());
 app.use(compression());
+// app.use(
+// 	cors({
+// 		origin: env.frontendUrl
+// 			? env.frontendUrl
+// 					.split(",")
+// 					.map((origin) => origin.trim())
+// 					.filter(Boolean)
+// 			: true,
+// 		credentials: true,
+// 	})
+// );
+
+
 app.use(
-	cors({
-		origin: env.frontendUrl
-			? env.frontendUrl
-					.split(",")
-					.map((origin) => origin.trim())
-					.filter(Boolean)
-			: true,
-		credentials: true,
-	})
+  cors({
+    origin: (origin, callback) => {
+      const allowedOrigins = [
+        ...(env.frontendUrl
+          ? env.frontendUrl
+              .split(",")
+              .map((o) => o.trim())
+              .filter(Boolean)
+          : []),
+        "https://swe-frontend-five.vercel.app"
+      ];
+
+      // allow requests with no origin (like Postman)
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
+    credentials: true,
+  })
 );
 
 app.use(express.json({ limit: "2mb" }));
